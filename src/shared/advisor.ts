@@ -29,6 +29,11 @@ export const CANDIDATES: Candidate[] = [
   { name: 'qwen3:8b', role: 'Raisonnement', size: 5.2 * GB, params: 8.2 },
   { name: 'qwen3:14b', role: 'Raisonnement', size: 9.3 * GB, params: 14.8 },
   { name: 'qwen3:32b', role: 'Raisonnement', size: 20 * GB, params: 32.8 },
+  { name: 'ministral-3:3b', role: 'Rapide (Mistral)', size: 3.0 * GB, params: 3.85 },
+  // E2B : 2 milliards de paramètres « effectifs » (les embeddings par couche n'entrent pas dans le calcul).
+  { name: 'gemma4:e2b-it-qat', role: 'Léger (Gemma 4)', size: 4.3 * GB, params: 2 },
+  // Qwen3.6-27B en 1 bit ; attention complète sur 16 couches sur 64, d'où un cache du contexte d'un modèle ≈ 7B.
+  { name: 'hf.co/prism-ml/Bonsai-27B-gguf:Q1_0', role: 'Raisonnement (Bonsai 27B)', size: 3.8 * GB, params: 7 },
   { name: 'qwen2.5vl:3b', role: 'Lecture d’images', size: 3.2 * GB, params: 3.8 },
   { name: 'qwen2.5vl:7b', role: 'Lecture d’images', size: 6 * GB, params: 8.3 },
   // MoE : 35 milliards de paramètres dont 3 actifs par token, d'où une vitesse correcte même réparti entre GPU et processeur.

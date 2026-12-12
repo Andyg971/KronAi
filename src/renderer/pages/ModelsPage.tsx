@@ -17,7 +17,10 @@ const RECOMMENDED = [
   { name: 'qwen2.5-coder:7b', role: 'Programmation', size: '≈ 4,7 Go', needGo: 10 },
   { name: 'qwen3:8b', role: 'Raisonnement et calcul', size: '≈ 5,2 Go', needGo: 10 },
   { name: 'deepseek-coder:6.7b', role: 'Reverse engineering', size: '≈ 3,8 Go', needGo: 8 },
+  { name: 'ministral-3:3b', role: 'Rapide et léger (Mistral), lit les images', size: '≈ 3,0 Go', needGo: 6 },
+  { name: 'gemma4:e2b-it-qat', role: 'Léger (Google), lit les images', size: '≈ 4,3 Go', needGo: 8 },
   { name: 'qwen2.5vl:3b', role: 'Lecture des captures d’écran', size: '≈ 3,2 Go', needGo: 8 },
+  { name: 'hf.co/prism-ml/Bonsai-27B-gguf:Q1_0', role: 'Raisonnement : un 27B compressé en 1 bit', size: '≈ 3,8 Go', needGo: 8 },
   { name: 'devstral:24b', role: 'Design et code, le plus capable en local', size: '≈ 14 Go', needGo: 24 },
   { name: 'hf.co/bartowski/Qwen4-35B-A3B-GGUF:IQ3_XXS', role: 'Qwen4 polyvalent (MoE, 3B actifs) : la mémoire vidéo compte', size: '≈ 28,8 Go', needGo: 32 },
 ];
