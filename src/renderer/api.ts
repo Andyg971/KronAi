@@ -19,6 +19,12 @@ export function uid() {
   return Date.now().toString(36) + Math.random().toString(36).slice(2, 8);
 }
 
+/** Nom court affiché : « hf.co/x/Qwen3.5-9B-…-GGUF:Q4 » → « Qwen 3.5 9B ». */
+export function modelLabel(name: string) {
+  const m = /^hf\.co\/[^/]+\/qwen(\d+(?:\.\d+)?)-(\d+(?:\.\d+)?)b/i.exec(name);
+  return m ? `Qwen ${m[1]} ${m[2]}B` : name;
+}
+
 /** Rôle suggéré pour les modèles connus du cahier des charges. */
 export function modelRole(name: string) {
   if (/coder/i.test(name) && /qwen/i.test(name)) return 'Programmation';

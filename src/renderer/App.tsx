@@ -1,6 +1,6 @@
 import React, { Suspense, lazy, createContext, useCallback, useContext, useEffect, useMemo, useState } from 'react';
 import { Icon, type IconName } from './components/Icon';
-import { kron, modelRole } from './api';
+import { kron, modelLabel, modelRole } from './api';
 import { isChatModel } from './modelPick';
 import { applyTheme, loadTheme, type Theme } from './theme';
 import type { ConversationHit, ConversationSummary, McpServerStatus, ModelRole, OllamaModel, OllamaStatus, Settings } from '../shared/types';
@@ -281,7 +281,7 @@ function TopBar({ section }: { section: Section }) {
           {!models.length && <option>{ollama.connected ? 'Aucun modèle installé' : 'Ollama hors ligne'}</option>}
           {models.filter(isChatModel).map((m) => (
             <option key={m.name} value={m.name}>
-              {m.loaded ? '● ' : '○ '}{m.name}{modelRole(m.name) ? ` — ${modelRole(m.name)}` : ''}{m.capabilities?.includes('tools') ? '' : ' (outils : mode texte)'}
+              {m.loaded ? '● ' : '○ '}{modelLabel(m.name)}{modelRole(m.name) ? ` — ${modelRole(m.name)}` : ''}{m.capabilities?.includes('tools') ? '' : ' (outils : mode texte)'}
             </option>
           ))}
         </select>
