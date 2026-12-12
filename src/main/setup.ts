@@ -6,6 +6,7 @@ import os from 'node:os';
 import path from 'node:path';
 import { execFile, spawn } from 'node:child_process';
 import * as ollama from './ollama';
+import { loadSettings } from './store';
 import type { OllamaSetup, SetupEvent } from '../shared/types';
 
 export const OLLAMA_DOWNLOAD_URL = 'https://ollama.com/download';
@@ -100,6 +101,47 @@ export async function start(emit: (e: SetupEvent) => void = () => {}): Promise<{
     emit({ type: 'log', text: `Attente de la réponse d’Ollama… (${i + 1}/20)` });
   }
   return { ok: false, detail: 'Ollama a été lancé mais ne répond pas encore. Vérifiez l’icône Ollama près de l’horloge, puis réessayez.' };
+}
+
+const SIGNIN_POLL_MS = 3000;
+
+/** true : compte Ollama connecté ; false : pas connecté ; null : Ollama injoignable. */
+async function signedIn(): Promise<boolean | null> {
+  try {
+    const r = await fetch(loadSettings().ollamaUrl + '/api/me', { method: 'POST', signal: AbortSignal.timeout(3000) });
+    if (r.ok) return !!(await r.json().catch(() => null))?.email;
+    // 404 : version d'Ollama sans comptes, on arrête de surveiller (sans fermer de fenêtre).
+    if (r.status === 404) return true;
+    return r.status === 401 || r.status === 403 ? false : null;
+  } catch {
+    return null;
+  }
+}
+
+/** Ferme la fenêtre de l'application Ollama (WM_CLOSE) : elle se range dans la barre des tâches, le serveur continue. */
+function closeOllamaWindow() {
+  const ps = `Add-Type -Namespace K -Name W -MemberDefinition '[DllImport("user32.dll")] public static extern bool PostMessage(IntPtr h, uint m, IntPtr w, IntPtr l);';
+Get-Process -Name 'ollama app' -ErrorAction SilentlyContinue | Where-Object { $_.MainWindowHandle -ne 0 } | ForEach-Object { [void][K.W]::PostMessage($_.MainWindowHandle, 0x10, 0, 0) }`;
+  execFile('powershell.exe', ['-NoProfile', '-NonInteractive', '-Command', ps], { windowsHide: true }, () => {});
+}
+
+/**
+ * Première connexion au compte Ollama : dès que le compte passe de « non connecté » à « connecté »,
+ * ferme la fenêtre d'Ollama qui présente ses services. Rien à faire si le compte est déjà connecté.
+ */
+export function watchSignin() {
+  if (process.platform !== 'win32') return;
+  let wasSignedOut = false;
+  const tick = async () => {
+    const s = await signedIn();
+    if (s === true) {
+      if (wasSignedOut) closeOllamaWindow();
+      return;
+    }
+    if (s === false) wasSignedOut = true;
+    setTimeout(tick, SIGNIN_POLL_MS);
+  };
+  tick();
 }
 
 /**

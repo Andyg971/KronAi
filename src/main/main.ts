@@ -461,6 +461,7 @@ else {
     createWindow();
     scheduler.start(execTask, () => send('tasks:changed', null));
     mcp.startAll();
+    setup.watchSignin();
     // Détection de Ghidra en arrière-plan : décide si ses outils sont proposés à l'IA.
     ghidra.detect().then((g) => { if (g.found) send('mcp:changed', null); }).catch(() => {});
   });
